@@ -46,3 +46,30 @@ No usable browser exists in this VM:
 
 Until this runs, P0 gates 2–5 stay unverified in
 `docs/claim-evidence.md`.
+
+## Resolution — 2026-12-31 (CI headless Chrome)
+
+Mei accepted CI headless Chromium with a fixed fixture as the
+evidence path. Implemented as the `export-smoke` job in
+`.github/workflows/foundation.yml` (playwright-core driving the
+runner's Chrome, app served locally in the runner only — no
+deployment). Fixture: `tests/fixtures/vertical-720x1280-2s.mp4`.
+
+Green run: https://github.com/RahadyanDev/opencut-classic-mvp/actions/runs/52826974413
+(commit `d7e700d7bd41a0b904d43cf4c98711a9a6ff87c2`, all three jobs:
+build, secret-scan/gitleaks, export-smoke).
+
+Flow proven: /projects → New project → dismiss onboarding → import
+fixture → add to timeline → Settings 9:16 preset → Export download
+→ refresh/reopen. Exported file verified by ffprobe in CI and from
+the downloaded artifact: **H.264, 1080×1920, 30fps, Opus audio,
+2.04s, 1,451,472 bytes**, no watermark. Audio is Opus because the
+AAC encoder is unsupported in headless Chrome and the exporter
+falls back; desktop Chrome is expected to produce AAC — still to
+confirm manually.
+
+Caveats that remain: the first visual element auto-resizes the
+canvas to the asset size (preset must be applied after adding, or
+that behavior changed); WebM export, varied fixtures (no audio,
+rotation, VFR, large), split/trim/text/music editing, and a
+browser-observed network trace are not yet covered by this smoke.
