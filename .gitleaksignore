@@ -1,0 +1,8 @@
+# Upstream classic history: MARBLE_WORKSPACE_KEY values in README /
+# .env.example examples (public CMS workspace identifier used in API
+# URLs, not a credential for our systems). The bundled fallback key
+# was removed from code in foundation sprint 3; these fingerprints
+# only suppress the historical example lines, nothing else.
+e21c4674890a6f4b33d5623c19957b0741cde572:README.md:generic-api-key:118
+e21c4674890a6f4b33d5623c19957b0741cde572:apps/web/.env.example:generic-api-key:18
+fe2762904cbb0f15a0ff1a0c1f33fd995242f149:README.md:generic-api-key:118

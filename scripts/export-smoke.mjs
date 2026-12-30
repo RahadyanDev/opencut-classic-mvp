@@ -25,6 +25,7 @@ const step = (name, ok, detail = "") => {
 	if (!ok) throw new Error(`step failed: ${name} ${detail}`);
 };
 
+let pageRef = null;
 const browser = await chromium.launch({
 	executablePath: CHROME_PATH,
 	args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
@@ -35,6 +36,7 @@ try {
 		acceptDownloads: true,
 	});
 	const page = await context.newPage();
+	pageRef = page;
 	page.on("console", (msg) => {
 		if (msg.type() === "error") console.log("[browser]", msg.text());
 	});
@@ -46,15 +48,19 @@ try {
 	await page.waitForURL(/\/editor\//, { timeout: 60_000 });
 	evidence.editorUrl = page.url();
 	step("create project", true, page.url());
+	// Wait until the editor shell (panels + export) is actually ready.
+	await page.getByTestId("export-open").waitFor({ timeout: 120_000 });
+	await page.waitForTimeout(2_000);
+	await page.screenshot({ path: path.join(OUT_DIR, "00-editor.png") });
 
 	// Settings panel -> 9:16 aspect ratio preset (1080x1920).
-	await page.getByRole("button", { name: "Settings" }).first().click();
+	await page.getByRole("button", { name: "Settings", exact: true }).first().click({ timeout: 60_000 });
 	await page.getByRole("button", { name: /9:16/ }).first().click();
 	step("set canvas 9:16", true);
 	await page.screenshot({ path: path.join(OUT_DIR, "01-settings-9x16.png") });
 
 	// Back to Media panel and import the fixed fixture.
-	await page.getByRole("button", { name: "Media" }).first().click();
+	await page.getByRole("button", { name: "Media", exact: true }).first().click({ timeout: 60_000 });
 	const fileInput = page.locator('input[type="file"][accept*="video"]').first();
 	await fileInput.setInputFiles(FIXTURE);
 	await page.getByText(path.basename(FIXTURE), { exact: false }).first()

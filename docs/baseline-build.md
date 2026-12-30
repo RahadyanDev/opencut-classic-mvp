@@ -215,3 +215,13 @@ without mass upgrades.
   under CI hoisting) — serve now goes through `bun run start` with
   log diagnostics on failure. Export still unverified until a green
   export-smoke run.
+- Second sprint-3 CI run (52824808286): build green; gitleaks binary
+  found 3 `generic-api-key` hits, all historical upstream
+  `MARBLE_WORKSPACE_KEY` example lines in README/.env.example
+  (public CMS workspace identifier; bundled fallback removed from
+  code this sprint) — suppressed by exact fingerprints in
+  `.gitleaksignore` with justification, local rerun: no leaks.
+  Export-smoke served and created a project in real Chrome, then
+  timed out finding the Settings tab before the editor shell was
+  ready — script now waits for the export button and captures a
+  failure screenshot/page text as evidence.
