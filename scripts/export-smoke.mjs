@@ -53,6 +53,18 @@ try {
 	await page.waitForTimeout(2_000);
 	await page.screenshot({ path: path.join(OUT_DIR, "00-editor.png") });
 
+	// Dismiss the first-run onboarding modal if present.
+	for (let i = 0; i < 6; i++) {
+		const next = page.getByRole("button", { name: /^(Next|Get started|Start|Done|Close)$/ }).first();
+		if (await next.isVisible().catch(() => false)) {
+			await next.click();
+			await page.waitForTimeout(500);
+		} else {
+			break;
+		}
+	}
+	step("dismiss onboarding", true);
+
 	// Settings panel -> 9:16 aspect ratio preset (1080x1920).
 	await page.getByRole("button", { name: "Settings", exact: true }).first().click({ timeout: 60_000 });
 	await page.getByRole("button", { name: /9:16/ }).first().click();
