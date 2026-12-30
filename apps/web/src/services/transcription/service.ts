@@ -155,6 +155,7 @@ class TranscriptionService {
 			this.worker.postMessage({
 				type: "init",
 				modelId: model.huggingFaceId,
+				revision: model.revision,
 			} satisfies WorkerMessage);
 		});
 	}

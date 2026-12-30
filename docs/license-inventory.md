@@ -46,12 +46,15 @@ before a public release.
 
 ## Music / sounds
 
-- No audio files are tracked in the repo (no mp3/wav/ogg/m4a). Sound
-  search proxies the Freesound API (`apps/web/src/app/api/sounds/`,
-  `FREESOUND_CLIENT_ID`/`FREESOUND_API_KEY` env). Freesound content is
-  per-item licensed (CC variants); attribution duties must be honored in
-  UI before this feature is offered in a release, or the feature stays
-  off in v1 (local-first, no mandatory account/API keys).
+- No audio files are tracked in the repo (no mp3/wav/ogg/m4a).
+  **Decision (2026-12-31): Freesound is OFF by default in v1.** The
+  proxy route (`apps/web/src/app/api/sounds/search/route.ts`) returns
+  503 unless the operator explicitly sets `FREESOUND_ENABLED=true`
+  plus `FREESOUND_CLIENT_ID`/`FREESOUND_API_KEY`. Keys alone do not
+  enable it. Rationale: per-item Creative Commons attribution must be
+  honored in the UI before offering it, and the local-first MVP needs
+  no third-party API. Result records already carry `username`,
+  `license`, and source `url` for that future attribution UI.
 
 ## Templates
 
@@ -73,12 +76,31 @@ before a public release.
   Apache-2.0 and MIT permit this use with attribution/notice. Record
   attribution in the UI/about page before release and treat
   Apache-2.0 as the governing card license.
-- Approximate q4 download sizes (from parameter counts and mirror
-  file listings; verify exact bytes in UI at download time):
-  tiny (39M) ≈ 40 MB, small (244M, default) ≈ 250 MB,
-  medium (769M) ≈ 780 MB, large-v3-turbo (809M) ≈ 800 MB.
-  The UI must show the size and get consent before downloading, and
-  state that the browser caches the model afterwards.
+- **Pinned artifacts (verified via HF API 2026-12-31).** The worker
+  passes the pinned `revision` to the transformers.js pipeline, so
+  the browser cannot silently fetch a different model. Files the q4
+  pipeline downloads are `onnx/encoder_model_q4.onnx` +
+  `onnx/decoder_model_merged_q4.onnx` plus tokenizer/config files.
+
+  | Model | Repo | Pinned revision | Encoder q4 (bytes, sha256) | Decoder merged q4 (bytes, sha256) | Total download |
+  |---|---|---|---|---|---|
+  | Tiny | `onnx-community/whisper-tiny` | `ff4177021cc41f7db950912b73ea4fdf7d01d8e7` | 9,020,667 `45a55cedf1ff46606520f5938ed40c94bd4f6b38beb2a646eed8636225342488` | 86,713,702 `a7573efde84f7d018d59e50e7f860c03e26623d68e23eb6037b76135367e72eb` | 100,135,965 B (~96 MiB) |
+  | Small (default) | `onnx-community/whisper-small` | `36050c46d777d46dc4b5f43f6d90574fc38f8732` | 66,182,104 `9f088ad0fe15ba2cf094c9fb22ac7fe1111fc9ef317c1e4d1f6a3bca38a931ba` | 233,149,327 `795c61b344576719c2b249cc9911c78b4cc552c8c6a5407be21a3380a0791b13` | 303,733,134 B (~290 MiB) |
+  | Large v3 Turbo | `onnx-community/whisper-large-v3-turbo` | `20ccdf3fb3c2a33b7f66a4da0ce50b4b1c2db0c0` | 424,942,775 `7e64b20dd7b556cb7a2c1c65d9fbf31af985323c006f993d2a9dd10083547d78` | 334,147,222 `8b933ac24074a24a1635084d06a4ed37e387ef22d980f184a5fc27418e9ceeb8` | 763,481,386 B (~728 MiB) |
+
+  License basis: tiny/small conversion repos declare no license, so
+  the upstream OpenAI terms apply (HF card Apache-2.0, GitHub MIT);
+  turbo conversion card declares MIT. Attribution is shown in the
+  captions panel consent notice.
+- **Medium removed (2026-12-31):** upstream pointed at
+  `onnx-community/whisper-medium`, which does not exist on Hugging
+  Face (API returns an error; only `whisper-medium-ONNX` exists with
+  a different layout). The option was removed rather than guessing.
+- **Download consent UI (2026-12-31):** the captions panel shows the
+  default model name, approximate download size, source repo/pinned
+  revision, browser caching, no-audio-upload statement, and license,
+  and "Generate transcript" stays disabled until the user checks the
+  download consent box.
 
 ## Name / logo / trademark
 
@@ -94,7 +116,16 @@ before a public release.
    branding still required before release.
 2. ~~Resolve flag SVGs / font-atlas licenses~~ — done 2026-12-30
    (flag-icons MIT attributed; Google Fonts open licenses noted).
-3. Generate a dependency-license report (npm + Cargo) — still open.
-4. ~~Verify Whisper model licenses~~ — done 2026-12-30 (above);
-   UI attribution + download-size consent still to implement.
-5. Decide Freesound: attribution-compliant UI or feature off in v1.
+3. ~~Generate a dependency-license report (npm + Cargo)~~ — done 2026-12-31, `docs/dependency-licenses.md` (exact lockfile census in CI still recommended).
+4. ~~Verify Whisper model licenses~~ — done; artifacts pinned and
+   download-size consent UI implemented 2026-12-31 (above).
+5. ~~Decide Freesound~~ — off by default in v1, explicit opt-in only
+   (2026-12-31, above).
+6. Font-sprite atlas: quarantined as preview-only sprites of Google
+   Fonts family names (open licenses, above). Before release either
+   regenerate it from vendored OFL fonts with per-family notices or
+   replace the picker previews; do not ship font files without that.
+7. Google Fonts runtime loading (`fonts/google-fonts.ts`) is a
+   declared network call (see `docs/network-and-storage.md`): only
+   when a picker font is applied, system fonts work offline.
+   Self-hosting the offered families is the pre-release fix.

@@ -54,3 +54,13 @@ added the CI/typecheck/test fixes below. No feature refactor.
    16 `no-unused-vars`, 15 `react-hooks/set-state-in-effect`,
    7 `react/no-unescaped-entities`, rest singletons. All upstream;
    excluded from CI with counts recorded, not masked.
+
+## Sprint 3 (2026-12-31)
+
+10. **Mask snap tests:** 2 stale expectations corrected to the
+    (correct) implementation behavior and a test-only
+    OffscreenCanvas stub added; 218 pass / 0 fail, tests in CI.
+11. **Zero-config env:** server integrations optional and disabled
+    by default (auth/feedback/sounds 503); see baseline sprint 3.
+12. **Next 16.1.3 → 16.4.5** (smallest fully-patched 16.x per
+    Dependabot), verified build/typecheck/tests.

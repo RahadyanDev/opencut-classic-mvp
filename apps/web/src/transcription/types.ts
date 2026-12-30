@@ -30,7 +30,6 @@ export interface TranscriptionProgress {
 export type TranscriptionModelId =
 	| "whisper-tiny"
 	| "whisper-small"
-	| "whisper-medium"
 	| "whisper-large-v3-turbo";
 
 export interface TranscriptionModel {
@@ -38,6 +37,12 @@ export interface TranscriptionModel {
 	name: string;
 	huggingFaceId: string;
 	description: string;
+	/** Pinned Hugging Face revision; never resolve "main" at runtime. */
+	revision: string;
+	/** Approximate total download (q4 ONNX + tokenizer/config), bytes. */
+	downloadBytes: number;
+	/** License basis recorded in docs/license-inventory.md. */
+	license: string;
 }
 
 export interface CaptionChunk {

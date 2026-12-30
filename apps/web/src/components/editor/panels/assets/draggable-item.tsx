@@ -221,6 +221,8 @@ function PlusButton({
 				onClick?.();
 			}}
 			title={tooltipText}
+			aria-label="Add to timeline"
+			data-testid="add-to-timeline"
 		>
 			<Plus />
 		</Button>

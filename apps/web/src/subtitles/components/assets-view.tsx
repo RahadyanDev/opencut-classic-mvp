@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { getDefaultTranscriptionModel } from "@/transcription/models";
 import { PanelView } from "@/components/editor/panels/assets/views/base-panel";
 import {
 	Select,
@@ -86,6 +88,12 @@ function processingReducer(
 export function Captions() {
 	const [selectedLanguage, setSelectedLanguage] =
 		useState<TranscriptionLanguage>("auto");
+	const [hasModelDownloadConsent, setHasModelDownloadConsent] =
+		useState(false);
+	const defaultModel = getDefaultTranscriptionModel();
+	const downloadSizeMiB = Math.round(
+		defaultModel.downloadBytes / (1024 * 1024),
+	);
 	const [processing, dispatch] = useReducer(processingReducer, IDLE_STATE);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -309,11 +317,33 @@ export function Captions() {
 						</SectionField>
 					</SectionFields>
 
+					<div className="rounded-md border p-3 flex flex-col gap-2">
+						<p className="text-sm">
+							Auto-captions run on this device. First use downloads the
+							Whisper {defaultModel.name} model (~{downloadSizeMiB} MiB)
+							from Hugging Face ({defaultModel.huggingFaceId}, pinned
+							revision). The browser caches it afterwards; your audio is
+							not uploaded. Model license: {defaultModel.license}.
+						</p>
+						<label className="flex items-center gap-2 text-sm">
+							<Checkbox
+								checked={hasModelDownloadConsent}
+								onCheckedChange={(checked) =>
+									setHasModelDownloadConsent(checked === true)
+								}
+							/>
+							I agree to download the model (~{downloadSizeMiB} MiB)
+						</label>
+					</div>
 					<Button
 						type="button"
 						className="mt-auto w-full"
 						onClick={handleGenerateTranscript}
-						disabled={isProcessing || activeDiagnostics.length > 0}
+						disabled={
+							isProcessing ||
+							activeDiagnostics.length > 0 ||
+							!hasModelDownloadConsent
+						}
 					>
 						{isProcessing && <Spinner className="mr-1" />}
 						{isProcessing ? processing.step : "Generate transcript"}

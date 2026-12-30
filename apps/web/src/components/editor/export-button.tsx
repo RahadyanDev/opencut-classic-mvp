@@ -65,6 +65,7 @@ export function ExportButton() {
 			<PopoverTrigger asChild>
 				<button
 					type="button"
+					data-testid="export-open"
 					className={cn(
 						"flex items-center gap-1.5 rounded-md bg-[#38BDF8] px-[0.12rem] py-[0.12rem] text-white",
 						hasProject ? "cursor-pointer" : "cursor-not-allowed opacity-50",
@@ -253,7 +254,7 @@ function ExportPopover({
 								</div>
 
 								<div className="p-3 pt-0">
-									<Button onClick={handleExport} className="w-full gap-2">
+									<Button onClick={handleExport} className="w-full gap-2" data-testid="export-start">
 										<Download className="size-4" />
 										Export
 									</Button>

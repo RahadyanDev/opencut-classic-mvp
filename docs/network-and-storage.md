@@ -23,21 +23,28 @@ analytics SDKs, env schema, and storage adapters, at foundation commit
 |---|---|---|---|
 | Whisper model download from Hugging Face (`onnx-community/whisper-*` via `@huggingface/transformers`) | `services/transcription/worker.ts` | First auto-caption use per model; cached by the browser afterwards | No — only for captions; download size must be shown in UI before it starts |
 | Google Fonts CSS + font files (`fonts.googleapis.com`) | `fonts/google-fonts.ts` (`loadFullFont`) | When a picker font is applied; atlas previews are local files | No — system fonts work offline |
-| Freesound search proxy (`freesound.org` API, server route) | `app/api/sounds/search/route.ts` | Sound search, needs `FREESOUND_CLIENT_ID`/`FREESOUND_API_KEY` | No — feature stays off without keys; per-item CC attribution required before release |
+| Freesound search proxy (`freesound.org` API, server route) | `app/api/sounds/search/route.ts` | Sound search; **off by default**, needs `FREESOUND_ENABLED=true` + keys | No — 503 when disabled; per-item CC attribution required before enabling |
 | Marble CMS API (`api.marblecms.com`, `NEXT_PUBLIC_MARBLE_API_URL`, `MARBLE_WORKSPACE_KEY`) | blog/changelog content | Marketing/blog pages | No |
-| Better Auth + Postgres (`DATABASE_URL`, `BETTER_AUTH_SECRET`) | `app/api/auth/*`, `auth/` | Sign-in/account features | No for local projects (to be proven by smoke test); env vars are still required by the zod schema at startup, so placeholder values are used locally |
-| Upstash Redis REST (`UPSTASH_REDIS_REST_URL/TOKEN`) | auth rate limiting | Auth endpoints | No for local projects; placeholder values locally |
+| Better Auth + Postgres (`DATABASE_URL`, `BETTER_AUTH_SECRET`) | `app/api/auth/*`, `auth/` | Sign-in/account features | No — disabled (503) unless both vars are set; local projects need no account |
+| Upstash Redis REST (`UPSTASH_REDIS_REST_URL/TOKEN`) | auth rate limiting | Auth endpoints | No — rate limiting is skipped entirely when unset |
 | GitHub API (`api.github.com`) | contributors page | Marketing page | No |
 | Brandfetch/icon CDNs in `next.config.ts` remotePatterns | image optimization allowlist | Only if such images are referenced | No |
 | Feedback endpoint | `app/api/feedback` | Feedback form submit | No |
 
-Env reality: `src/env/web.ts` zod-parses **all** of `DATABASE_URL`,
-`BETTER_AUTH_SECRET`, `UPSTASH_REDIS_REST_URL/TOKEN`,
-`NEXT_PUBLIC_MARBLE_API_URL`, `MARBLE_WORKSPACE_KEY`,
-`FREESOUND_CLIENT_ID/API_KEY` at startup. The app therefore does not
-yet run with zero configuration; local runs use placeholder values
-from `.env.example`. Making these optional for a local-first v1 is
-recorded work, not done yet.
+Env reality (updated 2026-12-31): **all server variables are
+optional.** `src/env/web.ts` parses them as optional and exports
+feature flags (`isAuthConfigured`, `isDatabaseConfigured`,
+`isRedisConfigured`, `isFreesoundEnabled`). Verified zero-config:
+production build passes with no `.env.local` and no placeholders,
+and locally `/`, `/projects`, `/api/health` return 200 while
+`/api/auth/*`, `/api/feedback`, and `/api/sounds/search` return an
+honest 503 explaining the feature is disabled in the local-first
+build. Inherited auth/CMS/sound features are therefore **disabled by
+default** in the MVP; the bundled Marble workspace-key fallback was
+also removed. Freesound additionally requires explicit
+`FREESOUND_ENABLED=true` (keys alone do not enable it).
+Google Fonts loading remains a declared, opt-in network call (only
+when a picker font is applied); self-hosting is the pre-release fix.
 
 ## Storage (local)
 

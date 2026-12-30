@@ -1,4 +1,4 @@
-import { webEnv } from "@/env/web";
+import { isFreesoundEnabled, webEnv } from "@/env/web";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/auth/rate-limit";
@@ -148,6 +148,20 @@ function transformFreesoundResult(
 }
 
 export async function GET(request: NextRequest) {
+	// Freesound is opt-in (FREESOUND_ENABLED=true plus API keys) and off
+	// by default in the local-first MVP: per-item Creative Commons
+	// attribution must be honored in the UI before it is offered.
+	if (!isFreesoundEnabled) {
+		return NextResponse.json(
+			{
+				error: "Sound search is disabled in this local-first build",
+				message:
+					"Import your own audio files instead. Online sound search can be enabled by the operator with Freesound API keys and attribution.",
+			},
+			{ status: 503 },
+		);
+	}
+
 	try {
 		const { limited } = await checkRateLimit({ request });
 		if (limited) {
@@ -202,7 +216,7 @@ export async function GET(request: NextRequest) {
 
 		const params = new URLSearchParams({
 			query: query || "",
-			token: webEnv.FREESOUND_API_KEY,
+			token: webEnv.FREESOUND_API_KEY as string, // present: isFreesoundEnabled gate above
 			page: page.toString(),
 			page_size: pageSize.toString(),
 			sort: sortParam,

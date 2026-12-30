@@ -140,3 +140,69 @@ without mass upgrades.
   gitleaks itself is not available in the VM and its download was
   not attempted after the browser-download timeout; rerun gitleaks
   in CI before public release. Limit stands.
+
+## 7. Foundation sprint 3 (2026-12-31, Mei's pre-caption gates)
+
+- **Zero-config local-first startup:** all server env vars optional
+  (`src/env/web.ts` feature flags); auth route, feedback, and sound
+  search return honest 503s when unconfigured; DB module is a lazy
+  proxy; rate limiting skips without Redis; bundled Marble workspace
+  key fallback removed; Freesound requires explicit
+  `FREESOUND_ENABLED=true` plus keys (off by default in v1).
+  Verified: `bun run build:web` passes with no `.env.local` and no
+  placeholder env; local serve `/`, `/projects`, `/api/health` 200,
+  `/api/auth/get-session`, `POST /api/feedback`,
+  `/api/sounds/search` 503 with explanations. CI placeholders removed.
+- **Mask test failures (3) root-caused and fixed:** (1) uniform-scale
+  snap test expected one guide line, implementation correctly
+  reports both edges (-100 and 100) — test updated; (2) segment-split
+  test expected zero handles, de Casteljau subdivision correctly
+  carries handles (inX -0.1 / outX 0.1) — test updated; (3) text
+  mask snap needed a canvas text-measurement context absent in
+  `bun test` — deterministic OffscreenCanvas stub added to the test
+  preload. Result: **218 pass / 0 fail**; `bun test` added to CI.
+  Anti-regression: tests + typecheck + build gate every push; lint
+  baseline remains 112 errors / 21 warnings upstream, still excluded
+  from CI with counts recorded here (fixing 112 upstream lint errors
+  is not foundation work; any new lint error in touched files is).
+- **Next.js upgrade:** Dependabot showed 100 open alerts at query
+  time (duplicated across root/web manifests), dominated by Next
+  16.1.3; the largest `first_patched_version` among Next alerts was
+  16.4.5, so root + web `next` and `@next/eslint-plugin-next` were
+  pinned to **16.4.5** (smallest fully-patched 16.x; latest was
+  16.5.3). `bun install` also moved `better-auth` within its `^`
+  range (1.4.15 → 1.6.9) and added `playwright-core` 1.66.1
+  devDependency for the export smoke. Verified after upgrade:
+  zero-config build pass, typecheck pass, 218/218 tests pass.
+  Remaining Dependabot triage by runtime reachability:
+  `sharp` (high, image optimization runtime — reachable, next
+  upgrade candidate), `zod` (high, runtime validation — reachable),
+  `drizzle-orm` (high, only reachable when auth/DB enabled, off by
+  default), Rust `rustls`/`time` (desktop/wasm crates, not in the
+  web bundle). No mass upgrade; each needs its own verified pass
+  plus export re-smoke.
+- **Gitleaks in CI:** `secret-scan` job (full-history checkout,
+  `contents: read` only) added to `foundation.yml`. Local pattern
+  scan history: 0 findings (sprint 1–2). First gitleaks run result
+  pending this push.
+- **Dependency licenses:** `docs/dependency-licenses.md` — npm 996
+  packages scanned (MIT 742, Apache-2.0 144, MPL-2.0 5, LGPL 4,
+  unknown-field 2 both resolved/stale), Cargo 285 crates scanned
+  (permissive only, 0 unknown). Limits recorded in the doc.
+- **Whisper artifact pinned:** revisions + q4 sha256/sizes in
+  `docs/license-inventory.md`; worker passes `revision`; broken
+  `whisper-medium` option removed (repo does not exist); captions
+  panel shows download size/source/license and requires explicit
+  consent before "Generate transcript" enables. No Indonesian
+  language patch yet (Mei's gate).
+- **Export smoke via CI:** `export-smoke` job builds zero-config,
+  serves locally in the runner, drives runner Chrome via
+  playwright-core through New project → Settings 9:16 → import fixed
+  fixture `tests/fixtures/vertical-720x1280-2s.mp4` (720×1280, 30fps,
+  2s, H.264+AAC, generated with ffmpeg) → add to timeline → Export →
+  download → refresh/reopen, then ffprobe-verifies 1080×1920 +
+  audio + duration and uploads screenshots/evidence/exported file
+  as a CI artifact. This is CI testing only, not deployment.
+  Local attempt tonight: still no usable browser in the VM
+  (`which google-chrome/chromium/firefox` empty; only ffmpeg/ffprobe
+  present), so export remains **unverified until the first CI run**.

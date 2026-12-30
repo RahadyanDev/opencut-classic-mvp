@@ -51,3 +51,58 @@ mock.module("opencut-wasm", () => ({
 	parseTimecode: () => undefined,
 	formatTimecode: () => undefined,
 }));
+
+// Test-only canvas stub: text measurement (masks/text layout) needs an
+// OffscreenCanvas 2d context, which `bun test` does not provide. This
+// deterministic stub approximates measureText from the font size so
+// layout/snap logic can be unit-tested headlessly. It is never shipped
+// and does not claim real font metrics.
+if (typeof (globalThis as Record<string, unknown>).OffscreenCanvas === "undefined") {
+	class StubOffscreenCanvas {
+		width: number;
+		height: number;
+		constructor(width: number, height: number) {
+			this.width = width;
+			this.height = height;
+		}
+		getContext() {
+			let font = "16px sans-serif";
+			return {
+				get font() {
+					return font;
+				},
+				set font(value: string) {
+					font = value;
+				},
+				textBaseline: "alphabetic",
+				textAlign: "left",
+				fillStyle: "#000",
+				strokeStyle: "#000",
+				lineWidth: 1,
+				lineJoin: "miter",
+				save() {},
+				restore() {},
+				beginPath() {},
+				roundRect() {},
+				fill() {},
+				stroke() {},
+				fillText() {},
+				strokeText() {},
+				measureText(text: string) {
+					const sizeMatch = /(\d+(?:\.\d+)?)px/.exec(font);
+					const fontSize = sizeMatch ? Number(sizeMatch[1]) : 16;
+					const width = text.length * fontSize * 0.6;
+					return {
+						width,
+						actualBoundingBoxLeft: 0,
+						actualBoundingBoxRight: width,
+						actualBoundingBoxAscent: fontSize * 0.8,
+						actualBoundingBoxDescent: fontSize * 0.2,
+					};
+				},
+			};
+		}
+	}
+	(globalThis as Record<string, unknown>).OffscreenCanvas =
+		StubOffscreenCanvas;
+}

@@ -1,9 +1,9 @@
 name: Foundation CI
 
-# Only commands verified locally (see docs/baseline-build.md):
-# frozen install + typecheck + web build. Lint (112 upstream errors)
-# and tests (215 pass / 3 mask failures at last count) are excluded
-# until fixed, not hidden behind continue-on-error.
+# Local/CI testing only — no deployment or hosting (Rizqy, 2026-12-30).
+# Zero-config: the app must build and serve with no auth/DB/Redis/CMS
+# placeholders. Lint (112 upstream errors / 21 warnings baseline) is
+# still excluded and recorded in docs/baseline-build.md, not masked.
 
 on:
   push:
@@ -22,15 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
-      NEXT_PUBLIC_MARBLE_API_URL: "https://placeholder.example.com"
-      DATABASE_URL: "postgres://placeholder:placeholder@localhost:5432/placeholder"
-      BETTER_AUTH_SECRET: "placeholder-secret-for-ci-build-only-0123456789"
-      UPSTASH_REDIS_REST_URL: "https://placeholder.example.com"
-      UPSTASH_REDIS_REST_TOKEN: "placeholder"
-      MARBLE_WORKSPACE_KEY: "placeholder"
-      FREESOUND_CLIENT_ID: "placeholder"
-      FREESOUND_API_KEY: "placeholder"
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,9 +37,101 @@ jobs:
 
       # Build first: it generates .content-collections/generated,
       # which the typecheck needs (gitignored, absent on fresh CI).
-      - name: Build web
+      - name: Build web (zero-config)
         run: bun run build:web
 
       - name: Typecheck web
         working-directory: apps/web
         run: bun run typecheck
+
+      - name: Unit tests
+        run: bun test
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  export-smoke:
+    # Real-browser 9:16 export evidence (Mei's foundation blocker).
+    # Serves the built app locally inside the runner only.
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BASE_URL: "http://localhost:3100"
+      OUT_DIR: "export-smoke-out"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun (pinned by packageManager)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.18
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: Build web (zero-config)
+        run: bun run build:web
+
+      - name: Locate Chrome and ffprobe
+        run: |
+          which google-chrome || which chromium || which chromium-browser
+          echo "CHROME_PATH=$(which google-chrome || which chromium || which chromium-browser)" >> "$GITHUB_ENV"
+          which ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Serve built app locally
+        working-directory: apps/web
+        run: |
+          nohup ./node_modules/.bin/next start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3100/api/health && break
+            sleep 2
+          done
+          curl -sf http://localhost:3100/api/health
+
+      - name: Browser export smoke (9:16 fixture)
+        run: node scripts/export-smoke.mjs
+
+      - name: Verify exported file properties
+        run: |
+          ls -la export-smoke-out
+          EXPORTED=$(ls export-smoke-out/*.mp4 export-smoke-out/*.webm 2>/dev/null | head -1)
+          test -n "$EXPORTED"
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate \
+            -show_entries format=duration,size -of json "$EXPORTED" \
+            | tee export-smoke-out/ffprobe.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("export-smoke-out/ffprobe.json"))
+          streams = d["streams"]
+          video = [s for s in streams if s["codec_type"] == "video"]
+          audio = [s for s in streams if s["codec_type"] == "audio"]
+          assert video, "no video stream"
+          v = video[0]
+          assert (v["width"], v["height"]) == (1080, 1920), f"expected 1080x1920, got {v['width']}x{v['height']}"
+          assert audio, "no audio stream"
+          duration = float(d["format"]["duration"])
+          assert 1.0 <= duration <= 4.0, f"unexpected duration {duration}"
+          print("export verified:", v["codec_name"], v["width"], "x", v["height"],
+                v["r_frame_rate"], "audio", audio[0]["codec_name"], duration, "s")
+          PY
+
+      - name: Upload export evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-smoke-evidence
+          path: export-smoke-out/
+          if-no-files-found: warn
