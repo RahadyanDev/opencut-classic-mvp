@@ -65,14 +65,9 @@ try {
 	}
 	step("dismiss onboarding", true);
 
-	// Settings panel -> 9:16 aspect ratio preset (1080x1920).
-	await page.getByRole("button", { name: "Settings", exact: true }).first().click({ timeout: 60_000 });
-	await page.getByRole("button", { name: /9:16/ }).first().click();
-	step("set canvas 9:16", true);
-	await page.screenshot({ path: path.join(OUT_DIR, "01-settings-9x16.png") });
-
-	// Back to Media panel and import the fixed fixture.
-	await page.getByRole("button", { name: "Media", exact: true }).first().click({ timeout: 60_000 });
+	// Media panel (default tab): import the fixed fixture. Note: the
+	// first visual element auto-resizes the canvas to the asset size,
+	// so the 9:16 preset is applied after adding to the timeline.
 	// The media file input renders without an accept attribute.
 	const fileInput = page.locator('input[type="file"]').first();
 	await fileInput.waitFor({ state: "attached", timeout: 60_000 });
@@ -87,6 +82,12 @@ try {
 	await page.waitForTimeout(3_000);
 	step("add to timeline", true);
 	await page.screenshot({ path: path.join(OUT_DIR, "03-timeline.png") });
+
+	// Settings panel -> 9:16 aspect ratio preset (1080x1920).
+	await page.getByRole("button", { name: "Settings", exact: true }).first().click({ timeout: 60_000 });
+	await page.getByRole("button", { name: /9:16/ }).first().click();
+	step("set canvas 9:16", true);
+	await page.screenshot({ path: path.join(OUT_DIR, "01-settings-9x16.png") });
 
 	// Export with defaults (MP4, include audio) and capture the download.
 	await page.getByTestId("export-open").click();

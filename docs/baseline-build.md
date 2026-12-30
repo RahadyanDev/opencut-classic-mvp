@@ -225,3 +225,14 @@ without mass upgrades.
   timed out finding the Settings tab before the editor shell was
   ready — script now waits for the export button and captures a
   failure screenshot/page text as evidence.
+- Export-smoke progress: real Chrome in CI created a project, set
+  9:16, imported the fixture, added it to the timeline, exported an
+  MP4 download, and reopened after refresh (run 52826515286 artifact
+  `export-smoke-evidence`). The exported file was H.264 720×1280
+  30fps, Opus audio (AAC encoder unsupported in headless Chrome, the
+  exporter falls back), 2.04s — because the first visual element
+  auto-resizes the canvas to the asset size, overriding the preset
+  chosen before import. The smoke now applies the 9:16 preset after
+  adding to the timeline (the honest user workflow) and expects
+  1080×1920; whether first-element auto-resize should respect an
+  explicitly chosen preset is a product question for Mei/Rizqy.
