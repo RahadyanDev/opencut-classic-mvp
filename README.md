@@ -1,3 +1,24 @@
+# opencut-classic-mvp (unofficial fork)
+
+> **Unofficial fork — not affiliated with OpenCut or CapCut.** This
+> repository is an independent fork of the archived
+> [OpenCut classic](https://github.com/OpenCut-app/opencut-classic)
+> codebase (pinned at commit `cf5e79e919144200294fb9fed22a222592a0aeea`,
+> MIT-licensed; see `LICENSE`). The OpenCut name and logo belong to
+> their owners; final branding for this project is deferred and will
+> replace upstream branding before any public release.
+
+Direction: a free, open-source, web-first, local-first short-form video
+editor with no mandatory account and no watermark/paywall on basic
+features, built first for Indonesian creators. Current status:
+foundation gates in progress (secret scan, license inventory, baseline
+build, smoke test, CI — see `docs/fork-decision.md`,
+`docs/mvp-checklist.md`, `docs/claim-evidence.md`). Nothing here is a
+release yet, and feature claims are unverified until the evidence table
+says otherwise.
+
+---
+
 # OpenCut (Legacy)
 
 This is the original OpenCut codebase. It's archived and no longer maintained.

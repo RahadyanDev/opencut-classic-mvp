@@ -1,0 +1,47 @@
+name: Foundation CI
+
+# Only commands verified locally (see docs/baseline-build.md):
+# frozen install + web build. Lint (112 upstream errors) and tests
+# (179 pass / 4 wasm-init failures) are excluded until fixed, not hidden
+# behind continue-on-error.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+      NEXT_PUBLIC_MARBLE_API_URL: "https://placeholder.example.com"
+      DATABASE_URL: "postgres://placeholder:placeholder@localhost:5432/placeholder"
+      BETTER_AUTH_SECRET: "placeholder-secret-for-ci-build-only-0123456789"
+      UPSTASH_REDIS_REST_URL: "https://placeholder.example.com"
+      UPSTASH_REDIS_REST_TOKEN: "placeholder"
+      MARBLE_WORKSPACE_KEY: "placeholder"
+      FREESOUND_CLIENT_ID: "placeholder"
+      FREESOUND_API_KEY: "placeholder"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun (pinned by packageManager)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.18
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: Build web
+        run: bun run build:web

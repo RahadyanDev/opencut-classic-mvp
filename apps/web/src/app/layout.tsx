@@ -7,9 +7,9 @@ import { TooltipProvider } from "../components/ui/tooltip";
 import { baseMetaData } from "./metadata";
 import { BotIdClient } from "botid/client";
 import { webEnv } from "@/env/web";
-import { Inter } from "next/font/google";
-
-const siteFont = Inter({ subsets: ["latin"] });
+// Local-first: no build-time Google Fonts fetch (it also breaks offline/
+// proxied builds). System sans stack until branding picks a vendored font.
+const siteFont = { className: "" };
 
 export const metadata = baseMetaData;
 
