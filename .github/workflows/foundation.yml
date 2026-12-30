@@ -43,9 +43,11 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: bun install --frozen-lockfile
 
+      # Build first: it generates .content-collections/generated,
+      # which the typecheck needs (gitignored, absent on fresh CI).
+      - name: Build web
+        run: bun run build:web
+
       - name: Typecheck web
         working-directory: apps/web
         run: bun run typecheck
-
-      - name: Build web
-        run: bun run build:web
