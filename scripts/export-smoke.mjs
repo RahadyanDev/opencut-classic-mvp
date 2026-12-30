@@ -73,7 +73,9 @@ try {
 
 	// Back to Media panel and import the fixed fixture.
 	await page.getByRole("button", { name: "Media", exact: true }).first().click({ timeout: 60_000 });
-	const fileInput = page.locator('input[type="file"][accept*="video"]').first();
+	// The media file input renders without an accept attribute.
+	const fileInput = page.locator('input[type="file"]').first();
+	await fileInput.waitFor({ state: "attached", timeout: 60_000 });
 	await fileInput.setInputFiles(FIXTURE);
 	await page.getByText(path.basename(FIXTURE), { exact: false }).first()
 		.waitFor({ timeout: 120_000 });
