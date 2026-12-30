@@ -5,179 +5,79 @@
 > [OpenCut classic](https://github.com/OpenCut-app/opencut-classic)
 > codebase (pinned at commit `cf5e79e919144200294fb9fed22a222592a0aeea`,
 > MIT-licensed; see `LICENSE`). The OpenCut name and logo belong to
-> their owners; final branding for this project is deferred and will
-> replace upstream branding before any public release.
+> their owners. Upstream sponsor logos and marketing images have been
+> removed and brand assets replaced with placeholders; final branding
+> for this project is deferred and will replace the placeholders before
+> any public release.
 
 Direction: a free, open-source, web-first, local-first short-form video
 editor with no mandatory account and no watermark/paywall on basic
-features, built first for Indonesian creators. Current status:
-foundation gates in progress (secret scan, license inventory, baseline
-build, smoke test, CI — see `docs/fork-decision.md`,
-`docs/mvp-checklist.md`, `docs/claim-evidence.md`). Nothing here is a
+features, built first for Indonesian creators.
+
+Current status: foundation gates in progress (secret scan, license
+inventory, baseline build, browser smoke test, CI). Nothing here is a
 release yet, and feature claims are unverified until the evidence table
-says otherwise.
+says otherwise. See `docs/fork-decision.md`, `docs/mvp-checklist.md`,
+`docs/claim-evidence.md`, `docs/baseline-build.md`,
+`docs/license-inventory.md`, and `docs/network-and-storage.md`.
 
----
+Local testing only for now: there is no deployment or hosted demo.
 
-# OpenCut (Legacy)
+## Project structure
 
-This is the original OpenCut codebase. It's archived and no longer maintained.
+- `apps/web/`: Next.js web application (the MVP target)
+- `rust/`: platform-agnostic core and WASM bindings inherited from
+  upstream; the web app currently uses the published `opencut-wasm`
+  package
+- `docs/`: fork decision, gates, evidence, and subsystem notes
 
-The rewrite is happening at [opencut-app/opencut](https://github.com/opencut-app/opencut).
+The inherited `apps/desktop/` tree is upstream's unfinished desktop
+shell; it is out of scope for the MVP and not built or tested here.
 
-## Sponsors
+## Local setup
 
-Thanks to [Vercel](https://vercel.com?utm_source=github-opencut&utm_campaign=oss) and [fal.ai](https://fal.ai?utm_source=github-opencut&utm_campaign=oss) for their support of open-source software.
-
-<a href="https://vercel.com/oss">
-  <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge.svg" />
-</a>
-
-<a href="https://fal.ai">
-  <img alt="Powered by fal.ai" src="https://img.shields.io/badge/Powered%20by-fal.ai-000000?style=flat&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJMMTMuMDkgOC4yNkwyMCAxMEwxMy4wOSAxNS43NEwxMiAyMkwxMC45MSAxNS43NEw0IDEwTDEwLjkxIDguMjZMMTIgMloiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" />
-</a>
-
-## Why?
-
-- **Privacy**: Your videos stay on your device
-- **Free features**: Most basic CapCut features are now paywalled 
-- **Simple**: People want editors that are easy to use - CapCut proved that
-
-## Project Structure
-
-- `apps/web/`: Next.js web application
-- `apps/desktop/`: Native desktop app built with GPUI (in progress)
-- `rust/`: Platform-agnostic core: GPU compositor, effects, masks, and WASM bindings. We're actively migrating business logic here from TypeScript.
-- `docs/`: Architecture and subsystem documentation
-
-## Getting Started
-
-### Prerequisites
-
-- [Bun](https://bun.sh/docs/installation)
-- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
-
-> **Note:** Docker is optional but recommended for running the local database and Redis. If you only want to work on frontend features, you can skip it.
-
-### Setup
-
-1. Fork and clone the repository
-
-2. Copy the environment file:
-
-   ```bash
-   # Unix/Linux/Mac
-   cp apps/web/.env.example apps/web/.env.local
-
-   # Windows PowerShell
-   Copy-Item apps/web/.env.example apps/web/.env.local
-   ```
-
-3. Start the database and Redis:
-
-   ```bash
-   docker compose up -d db redis serverless-redis-http
-   ```
-
-4. Install dependencies and start the dev server:
-
-   ```bash
-   bun install
-   bun dev:web
-   ```
-
-The application will be available at [http://localhost:3000](http://localhost:3000).
-
-The `.env.example` has sensible defaults that match the Docker Compose config — it should work out of the box.
-
-### Desktop setup
-
-Desktop is opt-in. If you're only working on the web app, skip this entirely.
-
-If you want to get ready for `apps/desktop`, see [`apps/desktop/README.md`](apps/desktop/README.md). It's a two-step setup: Rust toolchain first, then desktop native dependencies.
-
-### Local WASM development
-
-Only needed if you're editing `rust/wasm` and want the web app to use your local build instead of the published package.
-
-**Prerequisites** — install these once before anything else:
+Prerequisite: [Bun](https://bun.sh/docs/installation) (the repo pins
+`bun@1.2.18` in `packageManager`).
 
 ```bash
-# Rust toolchain
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# build the WASM package
-cargo install wasm-pack
-
-# reruns the build on file changes, used by bun dev:wasm
-cargo install cargo-watch
+cp apps/web/.env.example apps/web/.env.local
+bun install --frozen-lockfile
+bun dev:web
 ```
 
-1. Build the package once from the repo root:
+The app runs at <http://localhost:3000>. The `.env.example` values are
+placeholders. The editor core is local-first; some inherited features
+(auth, database, Redis, sound search, CMS/blog) need external services
+and are unverified — see `docs/network-and-storage.md` for exactly
+which code paths call the network. Docker Compose files are inherited
+from upstream for those optional services; they are not required for
+frontend work and self-hosting is not a supported path yet.
 
-   ```bash
-   bun run build:wasm
-   ```
-
-2. Register the generated package for linking:
-
-   ```bash
-   cd rust/wasm/pkg
-   bun link
-   ```
-
-3. Link `apps/web` to the local package:
-
-   ```bash
-   cd apps/web
-   bun link opencut-wasm
-   ```
-
-4. Rebuild on changes while you work:
-
-   ```bash
-   bun dev:wasm
-   ```
-
-To switch `apps/web` back to the published package, run:
+Production build check:
 
 ```bash
-cd apps/web
-bun add opencut-wasm
+bun run build:web
 ```
 
-### Self-Hosting with Docker
+## Privacy, stated precisely
 
-To run everything (including a production build of the app) in Docker:
-
-```bash
-docker compose up -d
-```
-
-The app will be available at [http://localhost:3100](http://localhost:3100).
+Project media is processed in the browser, but "your videos stay on
+your device" is a claim under verification, not a promise yet:
+auto-caption downloads a Whisper model from Hugging Face, editor fonts
+load from Google Fonts, and inherited auth/CMS/sound features call
+their services when configured. The full record is in
+`docs/network-and-storage.md`; the claim table is in
+`docs/claim-evidence.md`.
 
 ## Contributing
 
-We welcome contributions! While we're actively developing and refactoring certain areas, there are plenty of opportunities to contribute effectively.
-
-**🎯 Focus areas:** Timeline functionality, project management, performance, bug fixes, and UI improvements outside the preview panel.
-
-**⚠️ Avoid for now:** Preview panel enhancements (fonts, stickers, effects) and export functionality - we're refactoring these with a new binary rendering approach.
-
-See our [Contributing Guide](.github/CONTRIBUTING.md) for detailed setup instructions, development guidelines, and complete focus area guidance.
-
-**Quick start for contributors:**
-
-- Fork the repo and clone locally
-- Follow the setup instructions in CONTRIBUTING.md
-- Working on `apps/desktop`? See [`apps/desktop/README.md`](apps/desktop/README.md) for setup
-- Create a feature branch and submit a PR
+This fork is in its foundation phase with a small, directed team;
+there is no open contribution process yet. The upstream contributing
+guide does not apply here.
 
 ## License
 
-[MIT LICENSE](LICENSE)
-
----
-
-![Star History Chart](https://api.star-history.com/svg?repos=opencut-app/opencut&type=Date)
-
+Code: [MIT](LICENSE), copyright the OpenCut contributors; keep the
+notice in all copies. Bundled assets and runtime-downloaded models
+have their own licenses — see `docs/license-inventory.md` (including
+flag-icons MIT attribution in `apps/web/public/flags/`).

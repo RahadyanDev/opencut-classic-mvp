@@ -1,9 +1,9 @@
 name: Foundation CI
 
 # Only commands verified locally (see docs/baseline-build.md):
-# frozen install + web build. Lint (112 upstream errors) and tests
-# (179 pass / 4 wasm-init failures) are excluded until fixed, not hidden
-# behind continue-on-error.
+# frozen install + typecheck + web build. Lint (112 upstream errors)
+# and tests (215 pass / 3 mask failures at last count) are excluded
+# until fixed, not hidden behind continue-on-error.
 
 on:
   push:
@@ -42,6 +42,10 @@ jobs:
 
       - name: Install dependencies (frozen lockfile)
         run: bun install --frozen-lockfile
+
+      - name: Typecheck web
+        working-directory: apps/web
+        run: bun run typecheck
 
       - name: Build web
         run: bun run build:web

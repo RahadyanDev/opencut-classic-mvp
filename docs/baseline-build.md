@@ -93,3 +93,50 @@ its first run on this fork will show whether its WASM-build path works.
 Blocked (403 above). Counts: unknown — not zero. Next step: run
 `bun audit` / OSV scan in CI or an unblocked network, then triage
 without mass upgrades.
+
+## 6. Foundation sprint 2 (2026-12-30, Mei's pre-caption list)
+
+- **CI first run failed** (run 52792025048, build step): duplicate
+  Next versions — root `next: ^16.1.3` resolved 16.2.4, `apps/web`
+  pins 16.1.3, hoisted botid types clashed in `next.config.ts`.
+  Fixed by pinning root `next` to 16.1.3 and removing BotID.
+  Upstream `bun-ci.yml` was still queued/running at last check.
+- **Typecheck:** now passes (`@types/bun`, css declaration, 2 test
+  fixes) and runs in `foundation.yml` before build.
+- **Tests:** wasm load failure fixed with a test-only mock preload;
+  baseline is now **215 pass / 3 fail** (mask snap tests; see
+  `docs/foundation-fixes.md`). Lint baseline unchanged: 133 problems
+  (112 errors, 21 warnings), triaged by rule in foundation-fixes.
+- **Real-browser smoke:** attempted, blocked — no usable browser in
+  the VM (policy-locked Chrome; headless-shell download timed out).
+  Evidence and manual protocol: `docs/evidence/browser-smoke-2026-12-30.md`.
+  Export/reopen remain **unverified**.
+- **Assets:** sponsor logos removed, sponsor list emptied, README
+  rewritten without sponsor/desktop/self-hosting/upstream-contributing
+  claims; OpenCut logos/icons/favicon/marketing images replaced with
+  locally generated placeholders; flag SVGs identified as
+  lipis/flag-icons (MIT, attribution added); font atlas documented
+  under Google Fonts open licenses. Landing hero/effect previews now
+  show placeholders. Build re-verified after changes.
+- **Telemetry removed:** Databuddy analytics, BotID, dev react-scan.
+  Full record: `docs/network-and-storage.md`.
+- **Whisper licenses:** OpenAI HF cards Apache-2.0 (GitHub MIT);
+  onnx-community conversions declare no separate license. Approx q4
+  sizes tiny ≈40 MB, small ≈250 MB, medium ≈780 MB, turbo ≈800 MB.
+  Details in `docs/license-inventory.md`.
+- **Dependency audit:** `bun audit` still 403 from VM; OSV API
+  querybatch timed out. Alternative: GitHub Dependabot vulnerability
+  alerts **enabled** on the repo 2026-12-30; alerts populated within minutes: **62 open (4 critical, 22 high,
+  26 medium, 10 low; 50 npm, 12 Rust)**, dominated by the pinned
+  Next.js 16.1.3 advisories plus sharp/zod/drizzle-orm and Rust
+  quinn-proto/rustls-webpki. No mass upgrade this sprint; upgrading
+  Next is the single biggest lever and needs its own verified pass.
+- **Secret scan deepened:** 14 patterns + entropy pass over tree
+  (1,135 files) and full history added lines (484,258). Findings:
+  only build-time env stubs in `apps/web/Dockerfile`/CI/compose
+  (placeholder values, verified by classification, values not
+  printed) and a placeholder `DATABASE_URL` credential shape.
+  High-entropy quoted strings are bun.lock integrity hashes.
+  gitleaks itself is not available in the VM and its download was
+  not attempted after the browser-download timeout; rerun gitleaks
+  in CI before public release. Limit stands.

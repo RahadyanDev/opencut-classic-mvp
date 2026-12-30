@@ -1,10 +1,5 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_10_2)">
-<path d="M32 9.37305V22.627L22.627 32H9.37305L0 22.627V9.37305L9.37305 0H22.627L32 9.37305ZM8 8V24H24V8H8Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_10_2">
-<rect width="32" height="32" fill="white"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Placeholder logo">
+  <rect width="240" height="240" rx="40" fill="#111827"/>
+  <polygon points="91.2,67.2 91.2,172.79999999999998 172.79999999999998,120.0" fill="#f97316"/>
+  <text x="120.0" y="220.8" font-family="sans-serif" font-size="30" fill="#e5e7eb" text-anchor="middle">MVP</text>
 </svg>
