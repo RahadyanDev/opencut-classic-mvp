@@ -206,3 +206,12 @@ without mass upgrades.
   Local attempt tonight: still no usable browser in the VM
   (`which google-chrome/chromium/firefox` empty; only ffmpeg/ffprobe
   present), so export remains **unverified until the first CI run**.
+- First sprint-3 CI run (52824137680): build job green (zero-config
+  build + typecheck + 218 tests). Secret-scan failed because the
+  gitleaks GitHub Action requires a paid license for organization
+  repos — replaced with the pinned open-source gitleaks binary
+  (v8.30.1) run directly. Export-smoke failed at the serve step
+  (health check never passed with the app-local next binary path
+  under CI hoisting) — serve now goes through `bun run start` with
+  log diagnostics on failure. Export still unverified until a green
+  export-smoke run.

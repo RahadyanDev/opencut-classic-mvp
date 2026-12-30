@@ -57,10 +57,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The gitleaks GitHub Action requires a paid license for
+      # organization repos; run the pinned open-source binary directly.
+      - name: Gitleaks secret scan (pinned binary)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git . --redact --exit-code 1
 
   export-smoke:
     # Real-browser 9:16 export evidence (Mei's foundation blocker).
@@ -94,12 +97,16 @@ jobs:
       - name: Serve built app locally
         working-directory: apps/web
         run: |
-          nohup ./node_modules/.bin/next start -p 3100 > /tmp/next.log 2>&1 &
-          for i in $(seq 1 60); do
-            curl -sf http://localhost:3100/api/health && break
+          nohup bun run start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:3100/api/health; then break; fi
             sleep 2
           done
-          curl -sf http://localhost:3100/api/health
+          if ! curl -sf http://localhost:3100/api/health; then
+            echo "server did not come up; log:"
+            cat /tmp/next.log
+            exit 1
+          fi
 
       - name: Browser export smoke (9:16 fixture)
         run: node scripts/export-smoke.mjs
